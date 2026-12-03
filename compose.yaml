@@ -395,7 +395,7 @@ services:
 
   user-management-api:
     logging: *default-logging
-    image: sanda2004/user-management-service:5.0.1
+    image: sanda2004/user-management-service:5.0.2
     cpus: 1.0
     mem_limit: 512M
     pull_policy: always
