@@ -517,7 +517,7 @@ The broker also caches the replies their owners mark cacheable ([Caching](#cachi
 | Probe interval and catalogue poll | 4 s | at most `14 / 3 = 4.67` s, or three failed probes cannot fit in the window |
 | Probe timeout | 2 s | |
 | Broker quarantine recovery | 30 s | continuous `UP` in the catalogue, or one successful trial delivery every 30 s |
-| Registry deletion | 120 s | after an instance goes `DOWN` |
+| Registry deletion | 120 s | after an instance is `DOWN` and has answered no probe for that long |
 
 **What counts as a failure.** A circuit breaker counts what proves the callee unhealthy and nothing that a healthy callee would answer.
 
@@ -546,7 +546,7 @@ While `OPEN`, the service does not make the call: it returns `503 PEER_CIRCUIT_O
 |---|---|---|---|---|
 | A | Peer circuit breaker | each calling service | one peer service, for that caller | 14 s, then one trial call |
 | B | Instance quarantine | the message broker | one instance, from the broker's rotation | 30 s of continuous `UP` in the catalogue, or a successful trial delivery (one every 30 s, unless the instance is `DOWN` or unlisted) |
-| C | Registry eviction | Service Discovery | one instance, for everyone | its probes pass again; deleted after 120 s `DOWN` |
+| C | Registry eviction | Service Discovery | one instance, for everyone | its probes pass again; deleted only after 120 s `DOWN` without answering a probe, so an instance that answers but reports `DOWN` stays registered and recovers by itself |
 
 - **Only Service Discovery writes the registry.** The broker's view is one consumer's view: an instance it cannot reach may be serving everyone else correctly. When its breaker trips it quarantines the instance locally and reports `CIRCUIT_OPEN` to Service Discovery, which runs one immediate probe and changes the registry only on the probe's result. A service never deregisters anyone but itself, and only on graceful shutdown.
 - **Membership and health are separate.** A `DOWN` instance stays listed and marked rather than vanishing, so failing and gone can be told apart. A catalogue refresh never clears the broker's own quarantine, or the breaker would be undone every 4 seconds.
@@ -2504,7 +2504,7 @@ See the [gateway specification](gateway/docs/spec.md) for routing, token claims,
 
 ## Deployment
 
-Docker Compose runs the gateway, Service Discovery, the message broker and all eight services from a single [`compose.yaml`](compose.yaml), using prebuilt images. The gateway, registry and broker images are pinned to `grdz/gateway:5.0.0`, `grdz/service-discovery:5.0.0` and `grdz/broker:5.4.3` directly in Compose, alongside the service images. The broker keeps its durable event store in its own PostgreSQL database, `broker-db`. Every container joins `internal`, a network declared `internal: true` with no route to the internet; only the gateway, Guild, Service Discovery and the broker also join `edge`, because they publish a port. Service Discovery also needs `edge` to reach the Discord webhook. Configuration and credential setup are described in [Configuration](docs/configuration.md).
+Docker Compose runs the gateway, Service Discovery, the message broker and all eight services from a single [`compose.yaml`](compose.yaml), using prebuilt images. The gateway, registry and broker images are pinned to `grdz/gateway:5.0.0`, `grdz/service-discovery:5.0.1` and `grdz/broker:5.4.3` directly in Compose, alongside the service images. The broker keeps its durable event store in its own PostgreSQL database, `broker-db`. Every container joins `internal`, a network declared `internal: true` with no route to the internet; only the gateway, Guild, Service Discovery and the broker also join `edge`, because they publish a port. Service Discovery also needs `edge` to reach the Discord webhook. Configuration and credential setup are described in [Configuration](docs/configuration.md).
 
 | Entry point | Image | Address |
 |---|---|---|
@@ -2521,7 +2521,7 @@ All service APIs use the prefixes in the [Gateway](#gateway) table. Guild chat c
 | Component | Docker Hub image | Lab 5 pin | Compose instances |
 |---|---|---|---:|
 | API Gateway | [grdz/gateway](https://hub.docker.com/r/grdz/gateway) | `5.0.0` | 1 |
-| Service Discovery | [grdz/service-discovery](https://hub.docker.com/r/grdz/service-discovery) | `5.0.0` | 1 |
+| Service Discovery | [grdz/service-discovery](https://hub.docker.com/r/grdz/service-discovery) | `5.0.1` | 1 |
 | Message Broker | [grdz/broker](https://hub.docker.com/r/grdz/broker) | `5.4.3` | 1 |
 | User Management | [sanda2004/user-management-service](https://hub.docker.com/r/sanda2004/user-management-service) | `5.0.1` | 2 |
 | Battle | [sanda2004/battle-service](https://hub.docker.com/r/sanda2004/battle-service) | `5.0.0` | 2 |
