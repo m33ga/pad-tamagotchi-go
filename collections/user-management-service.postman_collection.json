@@ -3,6 +3,7 @@
     "_postman_id": "66c663f6-55c3-4f75-aa92-0da82f4cff45",
     "name": "Tamagotchi Go - User Management Service",
     "description": "Lab 5 client collection. Run Setup and Authentication, then Package Bootstrap. Package joins complete through the broker’s two-phase commit. Successful profile, relationship and package reads advertise a 60-second broker cache TTL. Internal saga compensation and prepared-transaction recovery are covered by service smoke tests. Never export passwords or populated tokens.",
+    "version": "5.1.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -30,6 +31,39 @@
     {
       "name": "1. Setup and Authentication",
       "item": [
+        {
+          "name": "Get public signing keys",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
+            "url": "{{gatewayUrl}}/user-management/.well-known/jwks.json",
+            "description": "Public operation. The gateway and the broker verify user and service tokens with these RS256 keys; only User Management holds the private key."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const keys = pm.response.json().keys;",
+                  "pm.test(\"Publishes RS256 signing keys\", () => {",
+                  "    pm.expect(keys).to.be.an(\"array\").that.is.not.empty;",
+                  "    keys.forEach(key => {",
+                  "        pm.expect(key).to.include({ kty: \"RSA\", use: \"sig\", alg: \"RS256\" });",
+                  "        pm.expect(key.kid).to.be.a(\"string\").and.not.empty;",
+                  "    });",
+                  "});",
+                  "pm.test(\"No private key material\", () => keys.forEach(key => pm.expect(key).to.not.have.any.keys(\"d\", \"p\", \"q\", \"dp\", \"dq\", \"qi\")));"
+                ]
+              }
+            }
+          ]
+        },
         {
           "name": "Register primary user",
           "request": {
@@ -669,6 +703,43 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status code is 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List enemy relationships",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/users/{{userId}}/relationships?status=ENEMY&limit=50",
+            "description": "The bulk list holds only FRIEND and ENEMY connections, ordered by otherUserId. Follow nextCursor until it is null. This lookup opts into the broker cache for 60 seconds per verified caller."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"The peer is listed as an enemy\", () => pm.expect(body.items).to.deep.include({",
+                  "    otherUserId: pm.collectionVariables.get('peerUserId'),",
+                  "    relationship: \"ENEMY\"",
+                  "}));",
+                  "pm.test(\"Page carries a nullable cursor\", () => pm.expect(body).to.have.property(\"nextCursor\"));"
                 ]
               }
             }
