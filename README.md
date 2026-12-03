@@ -1542,7 +1542,7 @@ Releases 5.1.0 (#129 stages 1 and 3), 5.2.0 (sprite uploads) and 5.3.0 (#129 sta
   - the owner on create.
 
   A write that changed nothing publishes nothing. A failed publish is logged as `cache_invalidation_failed` and never fails the write.
-  - The body is `{"tags": [...]}`. The broker reads the tags at the top level of the body and in the envelope's `data` alike (broker 5.4.5).
+  - The body is `{"tags": [...]}`. The broker reads the tags at the top level of the body and in the envelope's `data` alike (broker 5.4.3).
 - **Container load** (5.3.0). `/status` reports `load.cpu` and `load.memory` from the container's cgroup ([Operational Endpoints](#operational-endpoints)), against the 1 CPU and 512M limits in Compose. An idle instance reads about `0.01` CPU and `0.31` memory.
 
 ##### Endpoint Catalog
@@ -2503,7 +2503,7 @@ See the [gateway specification](gateway/docs/spec.md) for routing, token claims,
 
 ## Deployment
 
-Docker Compose runs the gateway, Service Discovery, the message broker and all eight services from a single [`compose.yaml`](compose.yaml), using prebuilt images. The gateway, registry and broker images are pinned to `grdz/gateway:5.0.0`, `grdz/service-discovery:5.0.0` and `grdz/broker:5.4.5` directly in Compose, alongside the service images. The broker keeps its durable event store in its own PostgreSQL database, `broker-db`. Every container joins `internal`, a network declared `internal: true` with no route to the internet; only the gateway, Guild, Service Discovery and the broker also join `edge`, because they publish a port. Service Discovery also needs `edge` to reach the Discord webhook. Configuration and credential setup are described in [Configuration](docs/configuration.md).
+Docker Compose runs the gateway, Service Discovery, the message broker and all eight services from a single [`compose.yaml`](compose.yaml), using prebuilt images. The gateway, registry and broker images are pinned to `grdz/gateway:5.0.0`, `grdz/service-discovery:5.0.0` and `grdz/broker:5.4.3` directly in Compose, alongside the service images. The broker keeps its durable event store in its own PostgreSQL database, `broker-db`. Every container joins `internal`, a network declared `internal: true` with no route to the internet; only the gateway, Guild, Service Discovery and the broker also join `edge`, because they publish a port. Service Discovery also needs `edge` to reach the Discord webhook. Configuration and credential setup are described in [Configuration](docs/configuration.md).
 
 | Entry point | Image | Address |
 |---|---|---|
@@ -2521,7 +2521,7 @@ All service APIs use the prefixes in the [Gateway](#gateway) table. Guild chat c
 |---|---|---|---:|
 | API Gateway | [grdz/gateway](https://hub.docker.com/r/grdz/gateway) | `5.0.0` | 1 |
 | Service Discovery | [grdz/service-discovery](https://hub.docker.com/r/grdz/service-discovery) | `5.0.0` | 1 |
-| Message Broker | [grdz/broker](https://hub.docker.com/r/grdz/broker) | `5.4.5` | 1 |
+| Message Broker | [grdz/broker](https://hub.docker.com/r/grdz/broker) | `5.4.3` | 1 |
 | User Management | [sanda2004/user-management-service](https://hub.docker.com/r/sanda2004/user-management-service) | `5.0.1` | 2 |
 | Battle | [sanda2004/battle-service](https://hub.docker.com/r/sanda2004/battle-service) | `5.0.0` | 2 |
 | Map | [grdz/map-service](https://hub.docker.com/r/grdz/map-service) | `5.0.0` | 3 |
