@@ -11,7 +11,7 @@ x-logging: &default-logging
 # PostgreSQL pairs share the etcd quorum but have separate scopes and data volumes.
 x-patroni: &patroni
   logging: *default-logging
-  image: grdz/patroni:5.0.1
+  image: grdz/patroni:5.0.2
   build:
     context: ./infra/patroni
   networks: [internal]
