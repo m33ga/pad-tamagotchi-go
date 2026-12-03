@@ -291,7 +291,7 @@ services:
 
   service-discovery:
     logging: *default-logging
-    image: grdz/service-discovery:5.0.0
+    image: grdz/service-discovery:5.0.1
     pull_policy: always
     deploy:
       resources:
