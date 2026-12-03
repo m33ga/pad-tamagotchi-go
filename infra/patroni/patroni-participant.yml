@@ -44,6 +44,13 @@ postgresql:
   listen: 0.0.0.0:5432
   data_dir: /var/lib/postgresql/data/pgdata
   bin_dir: /usr/lib/postgresql/17/bin
+  # pg_rewind repairs most old primaries, but not one whose timeline diverged past what the new
+  # leader's WAL still holds, nor one where the rewind fails. Without these two the copy then
+  # loops on "End of WAL reached" or "not in this server's history" forever and the cluster runs
+  # without a standby. With them Patroni deletes the copy and clones it again from the leader.
+  # Asynchronous replication already accepts losing the writes that never reached the leader.
+  remove_data_directory_on_rewind_failure: true
+  remove_data_directory_on_diverged_timelines: true
   basebackup:
     checkpoint: fast
   authentication:
