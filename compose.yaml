@@ -256,7 +256,7 @@ services:
 
   api-gateway:
     logging: *default-logging
-    image: grdz/gateway:5.0.0
+    image: grdz/gateway:5.0.2
     pull_policy: always
     # /status reports load as a share of these limits (README, Operational Endpoints).
     deploy:
