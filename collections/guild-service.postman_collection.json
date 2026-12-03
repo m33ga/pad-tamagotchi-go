@@ -2,7 +2,8 @@
   "info": {
     "_postman_id": "956346af-1261-4e0c-8998-93659632bb9f",
     "name": "Tamagotchi Go - Guild Service",
-    "description": "Lab 4 client REST requests go through the gateway and Broker.Send. Internal gRPC on 9090 and health/readiness endpoints are not client routes. Run Authentication first with existing UMS account credentials saved locally; login scripts store the tokens and user IDs used by later requests. Referenced packages and other business resources must exist. Public business REST routes remain available during migration. Invitations use Broker.Publish; verify Notification subscribed before publishing. Chat negotiation returns a short-lived, single-use ticket and a direct WebSocket URL; the REST runner does not test WebSocket frames or notification delivery. Never export passwords, client secrets or populated tokens.",
+    "description": "Lab 5 client REST requests go through the gateway and the message broker. Internal gRPC on 9090 and health/readiness endpoints are not client routes. Run Authentication first with two registered accounts saved locally; login scripts store the tokens and user IDs used by later requests. Invitations publish guild.invitation.created.v1 through Broker.Publish for Notification. Chat negotiation returns a short-lived, single-use ticket and a direct WebSocket URL; the REST runner does not test WebSocket frames or notification delivery. The membership-cache folder runs after the ownership transfer and deletes the test guild. Never export passwords, client secrets or populated tokens.",
+    "version": "5.1.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -127,7 +128,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Lab Guild {{$guid}}\",\n  \"description\": \"A guild created by the Lab 1 Postman collection.\",\n  \"requiredPackageId\": null\n}",
+              "raw": "{\n  \"name\": \"Lab Guild {{$guid}}\",\n  \"description\": \"A guild created by the Guild Postman collection.\",\n  \"requiredPackageId\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"

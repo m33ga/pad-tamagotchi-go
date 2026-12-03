@@ -2,7 +2,8 @@
   "info": {
     "_postman_id": "2548694d-5793-4818-843d-b4e8688d009c",
     "name": "Tamagotchi Go - Battle Service",
-    "description": "Client requests use the gateway. Run Authentication first with existing UMS account credentials saved locally. Login stores access tokens and subjects for later requests. Battle peer calls use Broker.Send and battle events use Broker.Publish; no service credentials or internal balance/XP commands belong in this client collection. Business scenarios require existing packages and pets. Never export passwords, secrets or populated tokens. Ending combat returns 202 SETTLING. Use Get battle to follow the broker’s settlement to COMPLETED, FORFEITED, or VOIDED.",
+    "description": "Client requests use the gateway. Run Authentication first with existing UMS account credentials saved locally. Login stores access tokens and subjects for later requests. Battle peer calls use Broker.Send and battle events use Broker.Publish; no service credentials or internal balance/XP commands belong in this client collection. Both players need a primary and a secondary Tamagotchi and enough global coins to pay a loss; the PvP fixture in docs/game-workflows.md prepares them. Set the four Tamagotchi IDs before running. Never export passwords, secrets or populated tokens. Ending combat returns 202 SETTLING. Follow settlement polls Get battle until the broker’s settlement saga reaches COMPLETED, FORFEITED or VOIDED.",
+    "version": "5.1.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -319,7 +320,13 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));"
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const battle = pm.response.json();",
+                  "pm.test(\"Battle is ACTIVE and names whose turn it is\", () => {",
+                  "    pm.expect(battle.status).to.eql(\"ACTIVE\");",
+                  "    pm.expect([pm.collectionVariables.get('challengerUserId'), pm.collectionVariables.get('opponentUserId')]).to.include(battle.currentTurnUserId);",
+                  "});",
+                  "pm.collectionVariables.set('currentTurnUserId', battle.currentTurnUserId);"
                 ]
               }
             }
@@ -374,14 +381,14 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{challengerAccessToken}}",
+                  "value": "{{actorAccessToken}}",
                   "type": "string"
                 }
               ]
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"actionId\": \"{{actionId}}\",\n  \"type\": \"ATTACK\",\n  \"actorTamagotchiId\": \"{{challengerPrimaryTamagotchiId}}\",\n  \"targetTamagotchiId\": \"{{opponentPrimaryTamagotchiId}}\"\n}",
+              "raw": "{\n  \"actionId\": \"{{actionId}}\",\n  \"type\": \"ATTACK\",\n  \"actorTamagotchiId\": \"{{actorTamagotchiId}}\",\n  \"targetTamagotchiId\": \"{{targetTamagotchiId}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -389,7 +396,7 @@
               }
             },
             "url": "{{baseUrl}}/battles/{{battleId}}/actions",
-            "description": "Poll Get battle after a 202 response to see the terminal result."
+            "description": "The player named by currentTurnUserId attacks the other player's primary Tamagotchi. Poll Get battle after a 202 response to see the terminal result."
           },
           "response": [],
           "event": [
@@ -399,7 +406,13 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.collectionVariables.set('actionId', pm.variables.replaceIn('{{$guid}}'));",
-                  "pm.collectionVariables.set('battleActionIdempotencyKey', pm.variables.replaceIn('{{$guid}}'));"
+                  "pm.collectionVariables.set('battleActionIdempotencyKey', pm.variables.replaceIn('{{$guid}}'));",
+                  "// Only the current-turn participant may act; Get battle stored whose turn it is.",
+                  "const challengerActs = pm.collectionVariables.get('currentTurnUserId') !== pm.collectionVariables.get('opponentUserId');",
+                  "const [actor, target] = challengerActs ? ['challenger', 'opponent'] : ['opponent', 'challenger'];",
+                  "pm.collectionVariables.set('actorAccessToken', pm.collectionVariables.get(`${actor}AccessToken`));",
+                  "pm.collectionVariables.set('actorTamagotchiId', pm.variables.get(`${actor}PrimaryTamagotchiId`));",
+                  "pm.collectionVariables.set('targetTamagotchiId', pm.variables.get(`${target}PrimaryTamagotchiId`));"
                 ]
               }
             },
@@ -409,7 +422,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Action processed or accepted for settlement\", () => pm.expect(pm.response.code).to.be.oneOf([200, 202]));",
-                  "if (pm.response.code === 202) pm.expect(pm.response.json().battle.status).to.eql(\"SETTLING\");"
+                  "const body = pm.response.json();",
+                  "pm.test(\"Damage is calculated by the server\", () => pm.expect(body.damage).to.be.a(\"number\").and.at.least(0));",
+                  "if (pm.response.code === 202) pm.expect(body.battle.status).to.eql(\"SETTLING\");"
                 ]
               }
             }
@@ -442,6 +457,56 @@
                 "exec": [
                   "pm.test(\"Forfeiture accepted for settlement\", () => pm.response.to.have.status(202));",
                   "pm.test(\"Battle is settling\", () => pm.expect(pm.response.json().status).to.eql(\"SETTLING\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Follow settlement",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{challengerAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/battles/{{battleId}}",
+            "description": "Polls until the broker's settlement saga ends. The opponent forfeited, so the challenger wins: the loser pays 20 global coins, the winner receives 50 and captures the loser's primary Tamagotchi."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const battle = pm.response.json();",
+                  "const polls = Number(pm.collectionVariables.get('settlementPolls') || 0);",
+                  "if (pm.response.code === 200 && battle.status === 'SETTLING' && polls < 20) {",
+                  "    pm.collectionVariables.set('settlementPolls', polls + 1);",
+                  "    pm.execution.setNextRequest(pm.info.requestName);",
+                  "    setTimeout(() => {}, 1000);",
+                  "} else {",
+                  "    pm.collectionVariables.set('settlementPolls', 0);",
+                  "    pm.test(\"Settlement finished as FORFEITED\", () => {",
+                  "        pm.response.to.have.status(200);",
+                  "        pm.expect(battle.status).to.eql(\"FORFEITED\");",
+                  "    });",
+                  "    pm.test(\"Challenger won and the result is settled\", () => {",
+                  "        pm.expect(battle.winnerUserId).to.eql(pm.collectionVariables.get('challengerUserId'));",
+                  "        pm.expect(battle.loserUserId).to.eql(pm.collectionVariables.get('opponentUserId'));",
+                  "        pm.expect(battle.currentTurnUserId).to.be.null;",
+                  "        pm.expect(battle.result.settledAt).to.be.a(\"string\");",
+                  "        pm.expect(battle.result.transferredTamagotchiId).to.eql(pm.variables.get('opponentPrimaryTamagotchiId'));",
+                  "    });",
+                  "}"
                 ]
               }
             }
@@ -554,6 +619,31 @@
       "value": "",
       "type": "string",
       "description": "Existing UMS password; keep local and never export."
+    },
+    {
+      "key": "currentTurnUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "actorAccessToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "actorTamagotchiId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "targetTamagotchiId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "settlementPolls",
+      "value": "",
+      "type": "string"
     }
   ]
 }

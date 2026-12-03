@@ -2,7 +2,8 @@
   "info": {
     "_postman_id": "a269e2ca-46c1-4f04-b01e-8958f7b31368",
     "name": "Tamagotchi Go - Package Registry Service",
-    "description": "Lab 5 client REST requests use the gateway. Run Authentication with local UMS accounts for admin, developer, moderator and registered user. Allow-list the administrator in PACKAGE_REGISTRY_ADMIN_USER_IDS. Package registration runs through User Management and the collection confirms it in the user's package list. Raid schedules use the admin token. The cache folder requires the broker response cache. Keep credentials local.",
+    "description": "Lab 5 client REST requests use the gateway. Run Authentication with local UMS accounts for admin, developer, moderator and registered user. Allow-list the administrator in PACKAGE_REGISTRY_ADMIN_USER_IDS. Package registration runs through User Management and the collection confirms it in the user's package list. Raid schedules use the admin token; close any SCHEDULED or ACTIVE raid window first, since only one may be open. The cache folder requires the broker response cache. Keep credentials local.",
+    "version": "5.1.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -217,7 +218,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Lab {{$guid}}\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Package created by the Lab 1 collection.\",\n  \"developerIds\": [\n    \"{{developerUserId}}\"\n  ]\n}",
+              "raw": "{\n  \"name\": \"Lab {{$guid}}\",\n  \"version\": \"1.0.0\",\n  \"description\": \"Package created by the Package Registry collection.\",\n  \"developerIds\": [\n    \"{{developerUserId}}\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -641,7 +642,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Shadow Dragon\",\n  \"description\": \"Cooperative Lab 1 boss.\",\n  \"spriteUrl\": \"https://example.com/shadow-dragon.png\",\n  \"maximumHp\": 5000,\n  \"combatStats\": {\n    \"attack\": 120,\n    \"defense\": 80\n  },\n  \"weaknesses\": [\n    \"WATER\"\n  ],\n  \"resistances\": [\n    \"SHADOW\"\n  ],\n  \"specialProperties\": {\n    \"phaseCount\": 2\n  },\n  \"durationSeconds\": 900,\n  \"participantLimit\": 20,\n  \"rewards\": {\n    \"globalCurrency\": 100,\n    \"xp\": 250,\n    \"otherRewards\": []\n  }\n}",
+              "raw": "{\n  \"name\": \"Shadow Dragon\",\n  \"description\": \"Cooperative guild raid boss.\",\n  \"spriteUrl\": \"https://example.com/shadow-dragon.png\",\n  \"maximumHp\": 5000,\n  \"combatStats\": {\n    \"attack\": 120,\n    \"defense\": 80\n  },\n  \"weaknesses\": [\n    \"WATER\"\n  ],\n  \"resistances\": [\n    \"SHADOW\"\n  ],\n  \"specialProperties\": {\n    \"phaseCount\": 2\n  },\n  \"durationSeconds\": 900,\n  \"participantLimit\": 20,\n  \"rewards\": {\n    \"globalCurrency\": 100,\n    \"xp\": 250,\n    \"otherRewards\": []\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"

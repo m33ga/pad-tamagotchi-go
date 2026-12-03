@@ -1,7 +1,8 @@
 {
   "info": {
     "name": "Tamagotchi Go - Tamagotchi Service",
-    "description": "Requests use the gateway. Run Authentication first with existing UMS account credentials saved locally. Login stores real access tokens and subjects for later requests. Battle and Monster Raid call the service-only operations over gRPC through the message broker; they are no longer REST routes, so the collection holds client requests only. Business scenarios still require existing packages, pets and other referenced resources. Never export passwords, secrets or populated tokens. The Access Rules folder checks who may call each operation: no token and a second user's token are refused. Use a fresh owner without a primary Tamagotchi and an active package that defines hunger and tiredness. Run Newman from the CPR root to load the PNG fixture.",
+    "description": "Requests use the gateway. Run Authentication first with existing UMS account credentials saved locally. Login stores real access tokens and subjects for later requests. Battle and Monster Raid call the service-only operations over gRPC through the message broker; they are no longer REST routes, so the collection holds client requests only. Business scenarios still require existing packages, pets and other referenced resources. Never export passwords, secrets or populated tokens. The Access Rules folder checks who may call each operation: no token and a second user's token are refused. Use a fresh owner without a primary Tamagotchi and an active package that the owner joined and that defines integer hunger, tiredness and happiness statistics from 0 to 100. winnerEmail is any second account; it only checks the access rules. Run Newman from the CPR root to load the PNG fixture.",
+    "version": "5.1.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -311,7 +312,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "if (!pm.variables.get('packageId')) {",
-                  "    throw new Error('Set packageId to a package with hunger and tiredness statistics.');",
+                  "    throw new Error('Set packageId to a package with hunger, tiredness and happiness statistics.');",
                   "}"
                 ]
               }

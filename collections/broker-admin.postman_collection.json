@@ -2,7 +2,8 @@
   "info": {
     "name": "Tamagotchi Go - Broker Administration",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Read-only Lab 5 checks for the broker admin listener published on loopback. Run these requests against the local Compose stack. After a package join, inspect the transaction log. After Battle settles a match, inspect the saga log. A fresh stack can return an empty log until the corresponding workflow runs."
+    "description": "Read-only Lab 5 checks for the broker admin listener published on loopback. Run these requests against the local Compose stack. After a package join, inspect the transaction log. After Battle settles a match, inspect the saga log. A fresh stack can return an empty log until the corresponding workflow runs.",
+    "version": "5.1.0"
   },
   "auth": {
     "type": "noauth"
@@ -44,6 +45,14 @@
               "    body.nodes.forEach(node => {",
               "        pm.expect(node.node).to.be.a(\"string\").and.not.be.empty;",
               "        pm.expect(node.inRing).to.be.a(\"boolean\");",
+              "    });",
+              "});",
+              "pm.test(\"Ring and membership fields follow the contract\", () => {",
+              "    pm.expect(body.points).to.be.a(\"number\").and.above(0);",
+              "    pm.expect(body).to.have.property(\"lastChange\");",
+              "    body.nodes.forEach(node => {",
+              "        pm.expect(node.state).to.be.a(\"string\").and.not.be.empty;",
+              "        pm.expect(node).to.include.all.keys(\"keys\", \"usedMemory\", \"hits\", \"misses\");",
               "    });",
               "});",
               "pm.test(\"Cache counters are present\", () => {",

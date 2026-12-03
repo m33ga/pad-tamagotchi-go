@@ -2,7 +2,8 @@
 	"info": {
 		"_postman_id": "15abb00b-7ae2-4948-a8e3-955f79bd4cb0",
 		"name": "Tamagotchi Go - Map Service",
-		"description": "Requests use the gateway. Run Authentication first with existing UMS account credentials saved locally. Login stores real access tokens and subjects for later requests. Service-only operations need the documented allowed client and its private client credential; a user token cannot authorize them. Business scenarios still require existing packages, pets and other referenced resources. Never export passwords, secrets or populated tokens.",
+		"description": "Requests use the gateway. Set userEmail/userPassword and friendEmail/friendPassword for two accounts that are already friends in User Management, then run Authentication first; login stores real access tokens and subjects for later requests. Map reads the relationships from User Management through the message broker. Every operation is owner-only. Never export passwords, secrets or populated tokens.",
+		"version": "5.1.0",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [

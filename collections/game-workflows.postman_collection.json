@@ -3,6 +3,7 @@
     "_postman_id": "984b8f75-d842-56fb-bb6b-146a5e1f8895",
     "name": "Tamagotchi Go - Game Workflows",
     "description": "Lab 5 client gameplay through the API Gateway. See docs/game-workflows.md.\n\nUse a fresh local Compose stack and an environment containing gatewayUrl, adminEmail and adminPassword.\nRegister the raid admin once and add the returned ID to PACKAGE_REGISTRY_ADMIN_USER_IDS.\n\nRun onboarding first. Upload the PNG at collections/fixtures/workflow-sprite.png and keep environment values.\nPrepare the secondary pets and starter purses for those players before running the PvP folder.\nThen run the guild and Monster Raid folder. Broker subscribers receive events published by the services.\nThe resilience drills are manual.\n\nWith Newman run from the repository root so it can find the sprite fixture. With Postman select the\nsame local file in Upload the demo sprite if needed. Keep exported run state and credentials private.",
+    "version": "5.1.0",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -58,7 +59,7 @@
             "auth": {
               "type": "noauth"
             },
-            "description": "Gateway-owned probe. 503 NOT_READY means it has not fetched the signing keys yet."
+            "description": "Gateway-owned readiness probe. It answers with the shared /status document and lists the signing keys (jwks) and the message broker as its dependencies."
           },
           "event": [
             {
@@ -1304,7 +1305,7 @@
                 }
               ]
             },
-            "description": "User Management calls Package Registry through the gateway with its own service identity (`user-management-service`) to record the registration."
+            "description": "User Management runs the join as a two-phase commit through the message broker: it prepares the membership and the local wallet, and Package Registry prepares the registration as the second participant."
           },
           "event": [
             {
@@ -1357,7 +1358,7 @@
                 }
               ]
             },
-            "description": "User Management calls Package Registry through the gateway with its own service identity (`user-management-service`) to record the registration."
+            "description": "User Management runs the join as a two-phase commit through the message broker: it prepares the membership and the local wallet, and Package Registry prepares the registration as the second participant."
           },
           "event": [
             {
@@ -1410,7 +1411,7 @@
                 }
               ]
             },
-            "description": "User Management calls Package Registry through the gateway with its own service identity (`user-management-service`) to record the registration."
+            "description": "User Management runs the join as a two-phase commit through the message broker: it prepares the membership and the local wallet, and Package Registry prepares the registration as the second participant."
           },
           "event": [
             {
@@ -1621,7 +1622,7 @@
                 }
               }
             },
-            "description": "Tamagotchi validates the health stats against the package's definitions, which it reads from Package Registry through the gateway as `tamagotchi-service`."
+            "description": "Tamagotchi validates the health stats against the package's definitions, which it reads from Package Registry over gRPC through the message broker as `tamagotchi-service`."
           },
           "event": [
             {
@@ -1686,7 +1687,7 @@
                 }
               }
             },
-            "description": "Tamagotchi validates the health stats against the package's definitions, which it reads from Package Registry through the gateway as `tamagotchi-service`."
+            "description": "Tamagotchi validates the health stats against the package's definitions, which it reads from Package Registry over gRPC through the message broker as `tamagotchi-service`."
           },
           "event": [
             {
@@ -1751,7 +1752,7 @@
                 }
               }
             },
-            "description": "Tamagotchi validates the health stats against the package's definitions, which it reads from Package Registry through the gateway as `tamagotchi-service`."
+            "description": "Tamagotchi validates the health stats against the package's definitions, which it reads from Package Registry over gRPC through the message broker as `tamagotchi-service`."
           },
           "event": [
             {
@@ -1818,7 +1819,7 @@
                 }
               }
             },
-            "description": "`mana` is not one of Alice's statistics. The rejection proves Tamagotchi consulted Package Registry through the gateway."
+            "description": "`mana` is not one of Alice's statistics. The rejection proves Tamagotchi consulted Package Registry through the message broker."
           },
           "event": [
             {
@@ -2596,7 +2597,7 @@
                 }
               ]
             },
-            "description": "Map classifies nearby users with the relationships it reads from User Management as `map-service`. Crossing the 6 m threshold makes Map log a `map.proximity.detected.v1` event."
+            "description": "Map classifies nearby users with the relationships it reads from User Management as `map-service` through the message broker. Crossing the 6 m threshold makes Map publish `map.proximity.detected.v1` through the broker for Notification."
           },
           "event": [
             {
@@ -2916,7 +2917,7 @@
                 }
               }
             },
-            "description": "Battle validates both players with User Management, reads ownership and combat profiles from Tamagotchi, and checks the equipped boost with Package Registry, all through the gateway as `battle-service`."
+            "description": "Battle validates both players with User Management, reads ownership and combat profiles from Tamagotchi, and checks the equipped boost with Package Registry, all through the message broker as `battle-service`."
           },
           "event": [
             {
@@ -3352,7 +3353,7 @@
                   "const battle = pm.response.json();",
                   "const polls = Number(pm.variables.get('battlePolls') || 0);",
                   "if (pm.response.code === 200 && ['ACTIVE', 'SETTLING'].includes(battle.status) && polls < 20) {",
-                  "    // Settlement credits, grants XP and transfers the pet through the gateway. Give it a moment.",
+                  "    // The broker's settlement saga credits, grants XP and transfers the pet. Give it a moment.",
                   "    pm.collectionVariables.set('battlePolls', polls + 1);",
                   "    console.log(`battle is ${battle.status}; checking again in a second`);",
                   "    pm.execution.setNextRequest(pm.info.requestName);",
@@ -4099,7 +4100,7 @@
                 }
               }
             },
-            "description": "Guild checks the required package with Package Registry through the gateway as `guild-service`."
+            "description": "Guild checks the required package with Package Registry through the message broker as `guild-service`."
           },
           "event": [
             {
@@ -4844,7 +4845,7 @@
                 }
               }
             },
-            "description": "Monster Raid checks the membership with Guild and the ownership with Tamagotchi, as `monster-raid-service` through the gateway."
+            "description": "Monster Raid checks the membership with Guild and the ownership with Tamagotchi, as `monster-raid-service` through the message broker."
           },
           "event": [
             {
@@ -4905,7 +4906,7 @@
                 }
               }
             },
-            "description": "Monster Raid checks the membership with Guild and the ownership with Tamagotchi, as `monster-raid-service` through the gateway."
+            "description": "Monster Raid checks the membership with Guild and the ownership with Tamagotchi, as `monster-raid-service` through the message broker."
           },
           "event": [
             {
@@ -5056,8 +5057,8 @@
                 "exec": [
                   "const raid = pm.response.json();",
                   "const polls = Number(pm.variables.get('raidPolls') || 0);",
-                  "if (pm.response.code === 200 && ['ACTIVE', 'SETTLING'].includes(raid.status) && raid.monster.currentHp === 0 && polls < 20) {",
-                  "    // Rewards go to User Management and Tamagotchi through the gateway before the raid is COMPLETED.",
+                  "if (pm.response.code === 200 && raid.status === 'ACTIVE' && raid.monster.currentHp === 0 && polls < 20) {",
+                  "    // A raid goes from ACTIVE straight to COMPLETED; rewards follow through raid.completed.v1.",
                   "    pm.collectionVariables.set('raidPolls', polls + 1);",
                   "    console.log(`raid is ${raid.status}; checking again in a second`);",
                   "    pm.execution.setNextRequest(pm.info.requestName);",
@@ -5309,7 +5310,7 @@
     {
       "name": "4. Resilience drills: timeouts and concurrency",
       "id": "b5e52306-e87c-54e3-b63e-78a8c1ab39d1",
-      "description": "Manual drills: arm each one with the Docker command in its description, send it,\n    then undo the command. Unarmed drills just report \"not armed\", so the Collection Runner can still\n    run the whole collection.\n\n    The concurrency limits need parallel requests, so they are exercised from a shell. With\n    `tamagotchi-api` paused and `TOKEN` holding a user token, 100 parallel calls give 64 x 504 and\n    36 x 503 CONCURRENCY_LIMIT_REACHED:\n\n    ```bash\n    seq 100 | xargs -P 100 -I{} curl -s -o /dev/null -w '%{http_code}\n' -H \"Authorization: Bearer $TOKEN\" http://localhost:8000/tamagotchi/api/v1/tamagotchi-combat-types | sort | uniq -c\n    ```",
+      "description": "Manual drills: arm each one with the Docker command in its description, send it, then undo the\ncommand. Unarmed drills just report \"not armed\", so the Collection Runner can still run the whole\ncollection.\n\nThe broker caches the Tamagotchi list for 30 seconds per caller. Wait 30 seconds after the previous\nread before sending an armed drill: a cache hit answers 200 without reaching Tamagotchi.\n\nThe concurrency limits need parallel requests, so they are exercised from a shell. With both\n`tamagotchi-api` replicas paused and `TOKEN` holding a user token, 100 parallel calls all end in 504.\nThe broker delivers as many as the instances' concurrency slots admit, and the gateway stops waiting\nfor those after 5 seconds (`UPSTREAM_TIMEOUT`); the rest wait in the broker's queue until their\ndeadline passes (`QUEUE_TIMEOUT`). One local run gave 41 and 59:\n\n```bash\nseq 100 | xargs -P 100 -I{} curl -s -o /dev/null -w '%{http_code}\n' -H \"Authorization: Bearer $TOKEN\" http://localhost:8000/tamagotchi/api/v1/tamagotchi-combat-types | sort | uniq -c\n```",
       "item": [
         {
           "name": "Baseline: Alice lists her Tamagotchis",
@@ -5384,7 +5385,7 @@
                 }
               ]
             },
-            "description": "1. `docker compose pause tamagotchi-db`\n2. Send. The database never answers, so Tamagotchi's 4-second request deadline fires and it returns\n   `504 REQUEST_TIMEOUT` in the shared error envelope.\n3. `docker compose unpause tamagotchi-db`"
+            "description": "1. `docker compose pause tamagotchi-db` (the database proxy)\n2. Send. The database never answers, so Tamagotchi's 4-second request deadline fires and it returns\n   `504 REQUEST_TIMEOUT` in the shared error envelope, before the broker's 5-second delivery timeout.\n3. `docker compose unpause tamagotchi-db`"
           },
           "event": [
             {
@@ -5392,6 +5393,9 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "if (pm.response.code === 200 && pm.response.headers.get('x-cache') === 'HIT') {",
+                  "    console.warn('Served from the broker cache. Wait 30 s after the previous read and send again.');",
+                  "}",
                   "if (pm.response.code === 200) {",
                   "    // Not armed: the request simply succeeded.",
                   "    console.warn('Drill not armed. Run docker compose pause tamagotchi-db, send again, then docker compose unpause tamagotchi-db.');",
@@ -5401,7 +5405,7 @@
                   "        pm.response.to.have.status(504);",
                   "        pm.expect(pm.response.json().error.code).to.eql('REQUEST_TIMEOUT');",
                   "    });",
-                  "    pm.test('It answers within its 4 s deadline, before the gateway 5 s upstream timeout', () =>",
+                  "    pm.test('It answers within its 4 s deadline, before the broker 5 s delivery timeout', () =>",
                   "        pm.expect(pm.response.responseTime).to.be.below(5000));",
                   "}"
                 ]
@@ -5439,7 +5443,7 @@
                 }
               ]
             },
-            "description": "1. `docker compose pause tamagotchi-api`\n2. Send. The frozen service accepts the connection but never responds; after 5 seconds the gateway\n   cancels the call, frees the concurrency slot and returns `504 UPSTREAM_TIMEOUT`.\n3. `docker compose unpause tamagotchi-api`"
+            "description": "1. `docker compose pause tamagotchi-api` (both replicas)\n2. Send. The broker delivers the call to a frozen instance that never answers; after 5 seconds the\n   gateway stops waiting for the broker and returns `504 UPSTREAM_TIMEOUT`.\n3. `docker compose unpause tamagotchi-api`"
           },
           "event": [
             {
@@ -5447,12 +5451,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "if (pm.response.code === 200 && pm.response.headers.get('x-cache') === 'HIT') {",
+                  "    console.warn('Served from the broker cache. Wait 30 s after the previous read and send again.');",
+                  "}",
                   "if (pm.response.code === 200) {",
                   "    // Not armed: the request simply succeeded.",
                   "    console.warn('Drill not armed. Run docker compose pause tamagotchi-api, send again, then docker compose unpause tamagotchi-api.');",
                   "    pm.test('Drill not armed (see the request description); nothing to check', () => {});",
                   "} else {",
-                  "    pm.test('Gateway cancels the call after its 5 s upstream timeout', () => {",
+                  "    pm.test('Gateway stops waiting for the broker after its 5 s upstream timeout', () => {",
                   "        pm.response.to.have.status(504);",
                   "        pm.expect(pm.response.json().error.code).to.eql('UPSTREAM_TIMEOUT');",
                   "    });",
@@ -5492,7 +5499,7 @@
                 }
               ]
             },
-            "description": "1. `docker compose stop tamagotchi-api`\n2. Send. The gateway cannot reach the upstream and returns `502 UPSTREAM_UNAVAILABLE`.\n3. `docker compose start tamagotchi-api` and wait until `docker compose ps` shows it healthy."
+            "description": "1. `docker compose stop tamagotchi-api`; both replicas deregister from Service Discovery as they stop.\n2. Wait 5 seconds for the broker's next catalogue read, then send. With no routable instance the\n   broker answers `503 NO_HEALTHY_UPSTREAM` with `Retry-After: 1`, and the gateway passes it on.\n3. `docker compose start tamagotchi-api` and wait until `docker compose ps` shows both replicas healthy."
           },
           "event": [
             {
@@ -5500,14 +5507,18 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
+                  "if (pm.response.code === 200 && pm.response.headers.get('x-cache') === 'HIT') {",
+                  "    console.warn('Served from the broker cache. Wait 30 s after the previous read and send again.');",
+                  "}",
                   "if (pm.response.code === 200) {",
                   "    // Not armed: the request simply succeeded.",
                   "    console.warn('Drill not armed. Run docker compose stop tamagotchi-api, send again, then docker compose start tamagotchi-api.');",
                   "    pm.test('Drill not armed (see the request description); nothing to check', () => {});",
                   "} else {",
-                  "    pm.test('Gateway reports the unreachable service', () => {",
-                  "        pm.response.to.have.status(502);",
-                  "        pm.expect(pm.response.json().error.code).to.eql('UPSTREAM_UNAVAILABLE');",
+                  "    pm.test('Broker reports no routable instance', () => {",
+                  "        pm.response.to.have.status(503);",
+                  "        pm.expect(pm.response.json().error.code).to.eql('NO_HEALTHY_UPSTREAM');",
+                  "        pm.expect(pm.response.headers.get('Retry-After')).to.eql('1');",
                   "    });",
                   "}"
                 ]

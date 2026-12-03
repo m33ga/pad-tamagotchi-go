@@ -2,7 +2,8 @@
   "info": {
     "name": "Tamagotchi Go - Gateway Administration",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Lab 4 admin log download. Requires gateway #25, Loki, and an authenticated UMS user configured in ADMIN_USER_IDS. Store credentials only in private local Postman values."
+    "description": "Lab 5 admin log download through the gateway's own GET /admin/logs. Requires Loki and an authenticated UMS user whose ID is in the gateway's ADMIN_USER_IDS; put that user's access token in adminAccessToken. A one-hour download can take a minute or more. Store credentials only in private local Postman values.",
+    "version": "5.1.0"
   },
   "variable": [
     {
