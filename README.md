@@ -2504,7 +2504,7 @@ See the [gateway specification](gateway/docs/spec.md) for routing, token claims,
 
 ## Deployment
 
-Docker Compose runs the gateway, Service Discovery, the message broker and all eight services from a single [`compose.yaml`](compose.yaml), using prebuilt images. The gateway, registry and broker images are pinned to `grdz/gateway:5.0.0`, `grdz/service-discovery:5.0.1` and `grdz/broker:5.4.3` directly in Compose, alongside the service images. The broker keeps its durable event store in its own PostgreSQL database, `broker-db`. Every container joins `internal`, a network declared `internal: true` with no route to the internet; only the gateway, Guild, Service Discovery and the broker also join `edge`, because they publish a port. Service Discovery also needs `edge` to reach the Discord webhook. Configuration and credential setup are described in [Configuration](docs/configuration.md).
+Docker Compose runs the gateway, Service Discovery, the message broker and all eight services from a single [`compose.yaml`](compose.yaml), using prebuilt images. The gateway, registry and broker images are pinned to `grdz/gateway:5.0.2`, `grdz/service-discovery:5.0.1` and `grdz/broker:5.4.3` directly in Compose, alongside the service images. The broker keeps its durable event store in its own PostgreSQL database, `broker-db`. Every container joins `internal`, a network declared `internal: true` with no route to the internet; only the gateway, Guild, Service Discovery and the broker also join `edge`, because they publish a port. Service Discovery also needs `edge` to reach the Discord webhook. Configuration and credential setup are described in [Configuration](docs/configuration.md).
 
 | Entry point | Image | Address |
 |---|---|---|
@@ -2520,7 +2520,7 @@ All service APIs use the prefixes in the [Gateway](#gateway) table. Guild chat c
 
 | Component | Docker Hub image | Lab 5 pin | Compose instances |
 |---|---|---|---:|
-| API Gateway | [grdz/gateway](https://hub.docker.com/r/grdz/gateway) | `5.0.0` | 1 |
+| API Gateway | [grdz/gateway](https://hub.docker.com/r/grdz/gateway) | `5.0.2` | 1 |
 | Service Discovery | [grdz/service-discovery](https://hub.docker.com/r/grdz/service-discovery) | `5.0.1` | 1 |
 | Message Broker | [grdz/broker](https://hub.docker.com/r/grdz/broker) | `5.4.3` | 1 |
 | User Management | [sanda2004/user-management-service](https://hub.docker.com/r/sanda2004/user-management-service) | `5.0.1` | 2 |
@@ -2784,7 +2784,7 @@ pinned service releases also use the broker for peer calls and event delivery:
 
 ### Postman Collections
 
-The [gateway administrator collection](collections/gateway-admin.postman_collection.json) contains `GET /admin/logs`. Set `ADMIN_USER_IDS` in the local `.env` to your administrator's UMS UUID and recreate the gateway. Start Loki with the collector so the download has logs. Put that user's bearer token in the collection's private local `adminAccessToken` value. The request defaults to the last hour and checks the NDJSON download headers and body. Use Save Response in Postman to keep the file. The collector preserves each original JSON line in `originalLog` metadata. Downloads of historical logs without that field use reconstructed records.
+The [gateway administrator collection](collections/gateway-admin.postman_collection.json) contains `GET /admin/logs`. Set `ADMIN_USER_IDS` in the local `.env` to your administrator's UMS UUID and recreate the gateway. Start Loki with the collector so the download has logs. Each Loki page may take up to `LOKI_QUERY_TIMEOUT_SECONDS` (default 30) and a slow or failed page is retried twice before the download answers `503 LOG_STORE_UNAVAILABLE`, so a busy Loki slows the download down instead of failing it. Put that user's bearer token in the collection's private local `adminAccessToken` value. The request defaults to the last hour and checks the NDJSON download headers and body. Use Save Response in Postman to keep the file. The collector preserves each original JSON line in `originalLog` metadata. Downloads of historical logs without that field use reconstructed records.
 
 Import the JSON files from [`collections`](collections). Their `gatewayUrl` defaults to `http://localhost:8000`. Set existing UMS account emails and passwords locally and run the login requests first; the scripts store access tokens and user IDs for later requests. On a clean stack, set the User Management collection's private `password` variable, then run `1. Setup and Authentication` followed by `1b. Package Bootstrap`. This registers users, creates and activates a package, and joins it. These steps use only API calls; no database inserts or administrator identity are needed. Registration can still select an existing ACTIVE package with `initialPackageId`.
 
