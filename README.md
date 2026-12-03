@@ -693,6 +693,7 @@ Without `public` or `vary`, the entry is keyed by every identity header the brok
 | Package Registry | `ListRaidConfigurations`, `ListRaidSchedules` | 60 | caller | `raid-config:all`, `raid-schedule:all` |
 | Package Registry | `GetRaidConfiguration`, `GetRaidSchedule` | 300 | caller | `raid-config:<id>`, `raid-schedule:<id>` |
 | Package Registry | `GetRegistration`, `ListUserRegistrations` | 60 | caller | `registration:<userId>` |
+| User Management | `GET /.well-known/jwks.json` (REST only) | 300 | `public` | none: keys are added and retired by rotation, never edited |
 | User Management | `GetUser`, `ListUserPackages` | 60 | caller | `user:<userId>` |
 | User Management | `ListRelationships`, `GetRelationship` | 60 | caller | `user:<userId>` (and `user:<otherUserId>`) |
 | Guild | `GetGuild`, `ListMembers`, `GetMember` | 60 | caller | `guild:<guildId>` |
@@ -700,7 +701,7 @@ Without `public` or `vary`, the entry is keyed by every identity header the brok
 | Tamagotchi | `GetTamagotchi`, `GetCombatProfile` | 30 | caller | `tamagotchi:<tamagotchiId>` |
 | Tamagotchi | `ListUserTamagotchis`, `GetPrimaryTamagotchi` | 30 | caller | `tamagotchi-owner:<userId>` and every `tamagotchi:<id>` listed |
 
-"Caller" means no `public` and no `vary`: one entry per verified caller. **Never cached:** balances and the ledger (money is always read fresh), `/health` and `/status`, the OAuth2 token request and the JWKS read, Map's views (a position lives 60 seconds anyway), notification history, raid state and anything read inside a [transaction or saga](#distributed-transactions) step.
+"Caller" means no `public` and no `vary`: one entry per verified caller. **Never cached:** balances and the ledger (money is always read fresh), `/health` and `/status`, the OAuth2 token request, Map's views (a position lives 60 seconds anyway), notification history, raid state and anything read inside a [transaction or saga](#distributed-transactions) step. The JWKS read through the gateway is cached as User Management marks it (`public`, 300 s, the same lifetime every verifier keeps it in memory); the verifiers themselves (gateway, broker) fetch it from User Management directly, so a new signing key reaches them without waiting for the cache.
 
 **Sharding.** The cache is spread over `cache-1..3` (plain Redis, no persistence, `allkeys-lru`) by a consistent-hash ring in the broker: each node owns about 150 points on a 64-bit ring, and an entry belongs to the first point clockwise of its key's hash. Adding or removing a node moves only about `1/N` of the entries, where `hash mod N` would move nearly all of them. A node that fails leaves the ring and its share misses until it refills; it rejoins empty. The nodes have no replicas, because a lost node costs misses, not data. `docs/consistent-hashing.md` compares the ring with Redis Cluster's hash slots. The broker's admin listener shows the cache: `GET /cache` (nodes, state, keys, memory, hit ratio, the last membership change and the share of keys it moved), `POST /cache/nodes` and `DELETE /cache/nodes/{node}` (loopback only, like `/topics`).
 
