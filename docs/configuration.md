@@ -27,13 +27,16 @@ Copy `.env.example` to `.env` if it does not exist, then replace the database an
 cache placeholders. Preserve passwords belonging to existing volumes.
 The gateway, Service Discovery and message broker images, `grdz/gateway:5.0.2`,
 `grdz/service-discovery:5.0.1` and `grdz/broker:5.4.3`, are pinned directly in
-Compose, as are Tamagotchi and Notification, `johnnyc05/pad-tamagotchi-service:v5.3.0`
-and `johnnyc05/pad-notification-service:v5.1.0`. All five export traces and metrics to
+Compose, as are Tamagotchi and Notification, `johnnyc05/pad-tamagotchi-service:v5.3.1`
+and `johnnyc05/pad-notification-service:v5.1.1`. All five export traces and metrics to
 the [observability stack](../README.md#observability).
-`SERVICE_PLATFORM` selects the Tamagotchi and Notification container architecture.
-It defaults to `linux/amd64`, which also works through emulation on Apple Silicon.
-Set `linux/arm64` when the selected service images provide that architecture.
-The other images use their native platform.
+Every image runs on the host's own architecture: Tamagotchi and Notification are
+published for `linux/amd64` and `linux/arm64` from v5.3.1 and v5.1.1, so Apple
+Silicon runs them natively. Do not force `linux/amd64` for them with a
+`platform:` override: .NET under QEMU emulation crashes at startup with
+`AccessViolationException`. If emulation cannot be avoided, also set
+`DOTNET_EnableWriteXorExecute=0` on `tamagotchi-api` and `notification-api`.
+`SERVICE_PLATFORM` is no longer read; an old `.env` may keep it harmlessly.
 
 Services reach each other through the message broker at `MESSAGE_BROKER_ADDRESS`,
 which defaults in code to `broker:9090` and is never set in `.env`. Client requests
@@ -309,8 +312,8 @@ and database passwords, then `docker compose pull` and
 `docker compose up -d --wait`. Verify that User Management advertises gRPC and
 `raid.completed.v1`, Battle advertises its REST address with no subscriptions,
 and Notification advertises its event topics. User Management and Battle images
-support linux/amd64 and linux/arm64; the pinned Tamagotchi and Notification images
-require linux/amd64 on Apple Silicon.
+support linux/amd64 and linux/arm64. Tamagotchi and Notification did not then;
+they do from v5.3.1 and v5.1.1, and `SERVICE_PLATFORM` is gone.
 
 The client acceptance checks cover registration with `initialPackageId`, package
 membership, friend requests and the Battle request/action/forfeit lifecycle.

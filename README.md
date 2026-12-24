@@ -2529,8 +2529,8 @@ All service APIs use the prefixes in the [Gateway](#gateway) table. Guild chat c
 | Monster Raid | [grdz/monster-raid-service](https://hub.docker.com/r/grdz/monster-raid-service) | `5.0.0` | 3 |
 | Guild | [cosmak47/pad-guild-service](https://hub.docker.com/r/cosmak47/pad-guild-service) | `5.0.0` | 2 |
 | Package Registry | [cosmak47/pad-package-registry-service](https://hub.docker.com/r/cosmak47/pad-package-registry-service) | `5.0.0` | 2 |
-| Tamagotchi | [johnnyc05/pad-tamagotchi-service](https://hub.docker.com/r/johnnyc05/pad-tamagotchi-service) | `v5.2.0` | 2 |
-| Notification | [johnnyc05/pad-notification-service](https://hub.docker.com/r/johnnyc05/pad-notification-service) | `v5.1.0` | 2 |
+| Tamagotchi | [johnnyc05/pad-tamagotchi-service](https://hub.docker.com/r/johnnyc05/pad-tamagotchi-service) | `v5.3.1` | 2 |
+| Notification | [johnnyc05/pad-notification-service](https://hub.docker.com/r/johnnyc05/pad-notification-service) | `v5.1.1` | 2 |
 | PostgreSQL with Patroni | [grdz/patroni](https://hub.docker.com/r/grdz/patroni) | `5.0.2` | 2 per cluster |
 | Airflow ETL | [grdz/etl](https://hub.docker.com/r/grdz/etl) | `5.3.0` | API server, scheduler and DAG processor, plus one-shot init |
 
@@ -2779,8 +2779,8 @@ pinned service releases also use the broker for peer calls and event delivery:
 - **Monster Raid 5.0.0** calls Guild, Package Registry and Tamagotchi over gRPC; User Management receives rewards through `raid.completed.v1`. It publishes the `analytics.raids` and `analytics.raid_participants` views, and finds its Redis primary through the Sentinels (`REDIS_MODE=sentinel`, group `monster-raid`).
 - **Guild 5.0.0** calls its peers as REST operations over `Broker.Send` and publishes invitation events. It adds cache metadata and invalidation for membership reads and exposes both Guild analytics views.
 - **Package Registry 5.0.0** serves REST, gRPC and the package join participant. It uses the broker for cache invalidation and transaction recovery. Administrator access comes from `ADMIN_USER_IDS`.
-- **Tamagotchi v5.3.0** serves gRPC, validates package statistics against the real Package Registry through the broker (`USE_MOCK_PACKAGE_REGISTRY=true` switches it back to its built-in registry mock), publishes its three analytics views and serves the saga compensations `RevokeXp` and `RevertTransfer`, accepts sprite uploads into the object store, marks its reads cacheable for the broker and invalidates them after writes, and reports the container's CPU and memory load in `/status`.
-- **Notification v5.1.0** consumes broker topics, `battle.voided.v1` included, and follows its Redis primary through the Sentinels (group `notification`). `/status` reports the container's CPU and memory load. Firebase delivery remains mocked.
+- **Tamagotchi v5.3.1** serves gRPC, validates package statistics against the real Package Registry through the broker (`USE_MOCK_PACKAGE_REGISTRY=true` switches it back to its built-in registry mock), publishes its three analytics views and serves the saga compensations `RevokeXp` and `RevertTransfer`, accepts sprite uploads into the object store, marks its reads cacheable for the broker and invalidates them after writes, and reports the container's CPU and memory load in `/status`. Its image is published for `linux/amd64` and `linux/arm64`, so Apple Silicon runs it natively.
+- **Notification v5.1.1** consumes broker topics, `battle.voided.v1` included, and follows its Redis primary through the Sentinels (group `notification`). `/status` reports the container's CPU and memory load. Firebase delivery remains mocked. Its image is published for `linux/amd64` and `linux/arm64`, so Apple Silicon runs it natively.
 
 ### Postman Collections
 
